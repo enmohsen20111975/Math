@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الرياضيات المتقدم - Math Suite</title>
+    
+    <!-- KaTeX CSS -->
+    <link rel="stylesheet" href="assets/css/katex.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/rtl.css">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --bg-light: #f8f9fa;
+            --bg-dark: #1a1a1a;
+            --text-light: #333;
+            --text-dark: #f0f0f0;
+            --border-light: #ddd;
+            --border-dark: #444;
+        }
+        
+        body.dark-mode {
+            --bg-light: #0d1117;
+            --text-light: #f0f0f0;
+            --border-light: #444;
+        }
+    </style>
+</head>
+<body dir="rtl" lang="ar">
+    <div id="app" class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>📐 تطبيق الرياضيات المتقدم</h1>
+                <div class="header-controls">
+                    <select id="langSelect" class="lang-select">
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                    </select>
+                    <button id="themeToggle" class="theme-btn" title="تبديل المظهر">🌙</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs-nav">
+            <button class="tab-btn active" data-tab="derivatives">المشتقات</button>
+            <button class="tab-btn" data-tab="integrals">التكاملات</button>
+            <button class="tab-btn" data-tab="limits">النهايات</button>
+            <button class="tab-btn" data-tab="matrices">المصفوفات</button>
+            <button class="tab-btn" data-tab="lessons">الدروس</button>
+            <button class="tab-btn" data-tab="exercises">التمارين</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Derivatives Tab -->
+            <section id="derivatives-tab" class="tab-content active">
+                <div class="container">
+                    <h2>حساب المشتقات</h2>
+                    <p class="description">أدخل دالة رياضية واحسب مشتقتها مع شرح خطوة بخطوة باللغة العربية</p>
+                    
+                    <div class="input-group">
+                        <input type="text" id="derivativeInput" placeholder="مثال: x^3 + 5*x^2 - 3*x + 2" class="math-input">
+                        <input type="number" id="derivativeOrder" min="1" max="10" value="1" class="order-input" title="ترتيب المشتقة">
+                        <button id="calcDerivativeBtn" class="btn btn-primary">احسب المشتقة</button>
+                    </div>
+
+                    <div id="derivativeResult" class="result-box">
+                        <div class="result-header">النتيجة</div>
+                        <div id="derivativeOutput" class="math-output"></div>
+                        <div id="derivativeSteps" class="steps-container"></div>
+                        <button id="copyDerivativeBtn" class="btn btn-secondary" style="display:none;">نسخ LaTeX</button>
+                    </div>
+
+                    <div id="derivativeGraph" class="graph-container"></div>
+
+                    <div class="examples-section">
+                        <h3>📚 أمثلة شاملة</h3>
+                        <div id="derivativeExamples" class="examples-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Integrals Tab -->
+            <section id="integrals-tab" class="tab-content">
+                <div class="container">
+                    <h2>حساب التكاملات</h2>
+                    <p class="description">احسب التكاملات غير المحدودة والمحدودة مع خطوات التحليل</p>
+                    
+                    <div class="input-group">
+                        <input type="text" id="integralInput" placeholder="مثال: x^2 + 3*x" class="math-input">
+                        <select id="integralType" class="math-input">
+                            <option value="indefinite">تكامل غير محدود</option>
+                            <option value="definite">تكامل محدود</option>
+                        </select>
+                        <input type="number" id="integralLower" placeholder="الحد الأدنى" class="order-input" style="display:none;">
+                        <input type="number" id="integralUpper" placeholder="الحد الأعلى" class="order-input" style="display:none;">
+                        <button id="calcIntegralBtn" class="btn btn-primary">احسب التكامل</button>
+                    </div>
+
+                    <div id="integralResult" class="result-box">
+                        <div class="result-header">النتيجة</div>
+                        <div id="integralOutput" class="math-output"></div>
+                        <div id="integralSteps" class="steps-container"></div>
+                        <button id="copyIntegralBtn" class="btn btn-secondary" style="display:none;">نسخ LaTeX</button>
+                    </div>
+
+                    <div id="integralGraph" class="graph-container"></div>
+
+                    <div class="examples-section">
+                        <h3>📚 أمثلة شاملة</h3>
+                        <div id="integralExamples" class="examples-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Limits Tab -->
+            <section id="limits-tab" class="tab-content">
+                <div class="container">
+                    <h2>حساب النهايات</h2>
+                    <p class="description">احسب النهايات ثنائية الاتجاه واليسرى واليمنى مع شرح تفصيلي</p>
+                    
+                    <div class="input-group">
+                        <input type="text" id="limitInput" placeholder="مثال: (x^2 - 1)/(x - 1)" class="math-input">
+                        <input type="number" id="limitPoint" placeholder="النقطة (مثال: 1)" class="order-input">
+                        <select id="limitType" class="math-input">
+                            <option value="both">النهاية من الطرفين</option>
+                            <option value="left">من اليسار</option>
+                            <option value="right">من اليمين</option>
+                            <option value="infinity">إلى ما لا نهاية</option>
+                        </select>
+                        <button id="calcLimitBtn" class="btn btn-primary">احسب النهاية</button>
+                    </div>
+
+                    <div id="limitResult" class="result-box">
+                        <div class="result-header">النتيجة</div>
+                        <div id="limitOutput" class="math-output"></div>
+                        <div id="limitSteps" class="steps-container"></div>
+                        <button id="copyLimitBtn" class="btn btn-secondary" style="display:none;">نسخ LaTeX</button>
+                    </div>
+
+                    <div id="limitGraph" class="graph-container"></div>
+
+                    <div class="examples-section">
+                        <h3>📚 أمثلة شاملة</h3>
+                        <div id="limitExamples" class="examples-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Matrices Tab -->
+            <section id="matrices-tab" class="tab-content">
+                <div class="container">
+                    <h2>العمليات على المصفوفات</h2>
+                    <p class="description">أجر عمليات مختلفة على المصفوفات: الجمع، الضرب، المعكوس، المحدد، والقيم الذاتية</p>
+                    
+                    <div class="input-group">
+                        <select id="matrixOperation" class="math-input">
+                            <option value="determinant">المحدد (Determinant)</option>
+                            <option value="inverse">المعكوس (Inverse)</option>
+                            <option value="transpose">التحويل (Transpose)</option>
+                            <option value="rank">الرتبة (Rank)</option>
+                            <option value="add">الجمع (Addition)</option>
+                            <option value="multiply">الضرب (Multiplication)</option>
+                        </select>
+                        <button id="calcMatrixBtn" class="btn btn-primary">احسب</button>
+                    </div>
+
+                    <div class="matrix-input-group">
+                        <textarea id="matrix1Input" placeholder="المصفوفة الأولى (صيغة CSV أو JSON)&#10;مثال: [[1,2],[3,4]]" class="matrix-input"></textarea>
+                        <textarea id="matrix2Input" placeholder="المصفوفة الثانية (للعمليات الثنائية)" class="matrix-input" style="display:none;"></textarea>
+                    </div>
+
+                    <div id="matrixResult" class="result-box">
+                        <div class="result-header">النتيجة</div>
+                        <div id="matrixOutput" class="math-output"></div>
+                        <div id="matrixSteps" class="steps-container"></div>
+                        <button id="copyMatrixBtn" class="btn btn-secondary" style="display:none;">نسخ LaTeX</button>
+                    </div>
+
+                    <div class="examples-section">
+                        <h3>📚 أمثلة شاملة</h3>
+                        <div id="matrixExamples" class="examples-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lessons Tab -->
+            <section id="lessons-tab" class="tab-content">
+                <div class="container">
+                    <h2>دروس تعليمية شاملة</h2>
+                    <p class="description">مجموعة كاملة من الدروس المفصلة مع أمثلة وتطبيقات عملية</p>
+                    
+                    <div class="lessons-menu">
+                        <button class="lesson-btn" data-lesson="derivatives">الدرس الأول: المشتقات</button>
+                        <button class="lesson-btn" data-lesson="integrals">الدرس الثاني: التكاملات</button>
+                        <button class="lesson-btn" data-lesson="limits">الدرس الثالث: النهايات</button>
+                        <button class="lesson-btn" data-lesson="linear-algebra">الدرس الرابع: الجبر الخطي</button>
+                    </div>
+
+                    <div id="lessonContent" class="lesson-content">
+                        <p>اختر درسًا لعرضه</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Exercises Tab -->
+            <section id="exercises-tab" class="tab-content">
+                <div class="container">
+                    <h2>تمارين تفاعلية</h2>
+                    <p class="description">حل تمارين متنوعة مع شرح مفصل للحل والخطوات</p>
+                    
+                    <div class="exercises-controls">
+                        <button id="randomExerciseBtn" class="btn btn-primary">تمرين عشوائي</button>
+                        <select id="exerciseFilter" class="math-input">
+                            <option value="">جميع التمارين</option>
+                            <option value="derivative">المشتقات</option>
+                            <option value="integral">التكاملات</option>
+                            <option value="limit">النهايات</option>
+                            <option value="matrix">المصفوفات</option>
+                        </select>
+                    </div>
+
+                    <div id="exerciseDisplay" class="exercise-box">
+                        <div class="exercise-header">
+                            <span id="exerciseNumber"></span>
+                            <span id="exerciseType"></span>
+                        </div>
+                        <div id="exerciseQuestion" class="math-output"></div>
+                        <button id="showSolutionBtn" class="btn btn-secondary">عرض الحل</button>
+                        <div id="exerciseSolution" class="solution-box" style="display:none;">
+                            <div id="exerciseAnswer" class="math-output"></div>
+                            <div id="exerciseExplanation" class="steps-container"></div>
+                        </div>
+                    </div>
+
+                    <div id="exerciseStats" class="stats-box">
+                        <p>إجمالي التمارين: <span id="totalExercises">0</span></p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>تطبيق الرياضيات المتقدم • Advanced Math Suite © 2025</p>
+            <p>جميع الحقوق محفوظة | All Rights Reserved</p>
+        </footer>
+    </div>
+
+    <!-- Libraries (from local assets) -->
+    <script src="assets/libs/katex.min.js"></script>
+    <script src="assets/libs/marked.min.js"></script>
+    
+    <!-- Core App Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/calc.js"></script>
+    <script src="js/matrix.js"></script>
+    <script src="js/graph.js"></script>
+    <script src="js/lessons.js"></script>
+    <script src="js/exercises.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        // Register Service Worker for offline support
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => {
+                console.log('Service Worker registration failed:', err);
+            });
+        }
+    </script>
+</body>
+</html>
